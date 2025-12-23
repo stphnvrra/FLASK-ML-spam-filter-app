@@ -1,0 +1,9 @@
+Flask
+Bootstrap-Flask
+Flask-SQLAlchemy
+Flask-Login
+Werkzeug
+scikit-learn
+nltk
+pandas
+numpy

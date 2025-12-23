@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Spam Filter - Home{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Main Spam Detection Form -->
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">📧 Spam Detection</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('predict') }}">
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Enter a message to analyze:</label>
+                        <textarea class="form-control" id="message" name="message" rows="5" 
+                                placeholder="Type your message here... (e.g., email content, SMS text, etc.)" 
+                                required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        🔍 Analyze Message
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Panel -->
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">📊 Statistics</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center">
+                    <div class="mb-3">
+                        <h3 class="text-primary">{{ total_messages }}</h3>
+                        <small class="text-muted">Total Messages Analyzed</small>
+                    </div>
+                    <div class="mb-3">
+                        <h3 class="text-danger">{{ spam_count }}</h3>
+                        <small class="text-muted">Spam Messages Detected</small>
+                    </div>
+                    <div class="mb-3">
+                        <h3 class="text-success">{{ total_messages - spam_count }}</h3>
+                        <small class="text-muted">Clean Messages</small>
+                    </div>
+                </div>
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('history') }}" class="btn btn-outline-primary">
+                        📋 View Full History
+                    </a>
+                    {% if total_messages > 0 %}
+                    <a href="{{ url_for('clear_history') }}" class="btn btn-outline-danger btn-sm" 
+                       onclick="return confirm('Are you sure you want to clear all history?')">
+                        🗑️ Clear History
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent History Section -->
+{% if history %}
+<div class="card">
+    <div class="card-header bg-info text-white">
+        <h5 class="mb-0">🕒 Recent Analysis History</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Time</th>
+                        <th>Message Preview</th>
+                        <th>Prediction</th>
+                        <th>Confidence</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in history %}
+                    <tr>
+                        <td class="text-nowrap">
+                            <small>{{ entry.timestamp.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </td>
+                        <td>
+                            <div class="message-preview">
+                                {{ entry.message[:100] }}{% if entry.message|length > 100 %}...{% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            {% if entry.prediction == 'spam' %}
+                                <span class="badge spam-badge">🚫 Spam</span>
+                            {% else %}
+                                <span class="badge not-spam-badge">✅ Not Spam</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small class="text-muted">{{ entry.confidence }}</small>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if total_messages > 10 %}
+        <div class="text-center mt-3">
+            <a href="{{ url_for('history') }}" class="btn btn-outline-primary">
+                View All {{ total_messages }} Messages →
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body text-center">
+        <div class="py-5">
+            <h5 class="text-muted">No messages analyzed yet</h5>
+            <p class="text-muted">Enter a message above to start detecting spam!</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+// Auto-resize textarea
+document.addEventListener('DOMContentLoaded', function() {
+    const textarea = document.getElementById('message');
+    textarea.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = (this.scrollHeight) + 'px';
+    });
+});
+</script>
+{% endblock %} 

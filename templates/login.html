@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Spam Filter App{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card">
+            <div class="card-header text-center">
+                <h3 class="mb-0">🛡️ Spam Filter App</h3>
+            </div>
+            <div class="card-body">
+                <!-- Login/Register Toggle Buttons -->
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center mb-4">
+                    <button class="btn btn-outline-primary" type="button" id="loginBtn" onclick="showLogin()">Login</button>
+                    <button class="btn btn-outline-secondary" type="button" id="registerBtn" onclick="showRegister()">Register</button>
+                </div>
+
+                <!-- Login Form -->
+                <div id="loginForm">
+                    <h4 class="text-center mb-4">Sign In</h4>
+                    <form method="POST" action="{{ url_for('login') }}">
+                        <div class="mb-3">
+                            <label for="loginUsername" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="loginUsername" name="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="loginPassword" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="loginPassword" name="password" required>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">Sign In</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Registration Form -->
+                <div id="registerForm" style="display: none;">
+                    <h4 class="text-center mb-4">Create Account</h4>
+                    <form method="POST" action="{{ url_for('register') }}">
+                        <div class="mb-3">
+                            <label for="registerUsername" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="registerUsername" name="username" required 
+                                   minlength="3" maxlength="20">
+                            <div class="form-text">3-20 characters, letters and numbers only.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="registerEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="registerEmail" name="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="registerPassword" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="registerPassword" name="password" required 
+                                   minlength="6">
+                            <div class="form-text">Minimum 6 characters.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="confirmPassword" class="form-label">Confirm Password</label>
+                            <input type="password" class="form-control" id="confirmPassword" name="confirm_password" required>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">Create Account</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Card -->
+        <div class="card mt-4">
+            <div class="card-body text-center">
+                <h5 class="card-title">Welcome to Spam Filter App</h5>
+                <p class="card-text text-muted">
+                    Analyze messages to detect spam using advanced machine learning algorithms. 
+                    Create an account or sign in to get started!
+                </p>
+                <div class="row text-center">
+                    <div class="col-4">
+                        <div class="h5 text-primary">🤖</div>
+                        <small>AI Powered</small>
+                    </div>
+                    <div class="col-4">
+                        <div class="h5 text-success">⚡</div>
+                        <small>Fast Analysis</small>
+                    </div>
+                    <div class="col-4">
+                        <div class="h5 text-info">📊</div>
+                        <small>History Tracking</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showLogin() {
+        document.getElementById('loginForm').style.display = 'block';
+        document.getElementById('registerForm').style.display = 'none';
+        document.getElementById('loginBtn').className = 'btn btn-primary';
+        document.getElementById('registerBtn').className = 'btn btn-outline-secondary';
+    }
+
+    function showRegister() {
+        document.getElementById('loginForm').style.display = 'none';
+        document.getElementById('registerForm').style.display = 'block';
+        document.getElementById('loginBtn').className = 'btn btn-outline-primary';
+        document.getElementById('registerBtn').className = 'btn btn-primary';
+    }
+
+    // Password confirmation validation
+    document.getElementById('confirmPassword').addEventListener('input', function() {
+        const password = document.getElementById('registerPassword').value;
+        const confirmPassword = this.value;
+        
+        if (password !== confirmPassword) {
+            this.setCustomValidity('Passwords do not match');
+        } else {
+            this.setCustomValidity('');
+        }
+    });
+
+    // Check URL to show appropriate form
+    if (window.location.pathname === '/register') {
+        showRegister();
+    } else {
+        showLogin();
+    }
+</script>
+{% endblock %} 
